@@ -1,0 +1,18 @@
+### Example user template template
+### Example user template
+.idea/
+*.iml
+out/
+gen/
+compiler.xml
+dbnavigator.xml
+
+# Maven编译输出
+**/target/
+
+# 日志、临时文件
+logs/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

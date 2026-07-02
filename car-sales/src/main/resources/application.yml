@@ -1,0 +1,55 @@
+# ==========================================
+# 汽车销售平台 - 主配置文件
+# 修改数据库用户名、密码、Redis地址即可运行
+# ==========================================
+
+server:
+  port: 8080   # 项目运行端口，浏览器访问 http://localhost:8080
+
+spring:
+  application:
+    name: car-sales
+
+  # ---- 数据库配置 ----
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/car_sales?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root        # MySQL 用户名
+    password: 123456      # MySQL 密码
+
+  # ---- Redis 配置 ----
+  redis:
+    host: localhost
+    port: 6379
+    password:             # 没有密码就留空
+    database: 0           # 使用第 0 号数据库
+    timeout: 3000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+
+  # ---- 静态资源配置（前端 HTML 文件放在 static 目录下）----
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+# ---- MyBatis 配置 ----
+mybatis:
+  # mapper xml 文件的位置
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类所在的包，这样 xml 里写类名不用写全路径
+  type-aliases-package: com.carsales.entity
+  configuration:
+    # 开启驼峰命名转换：数据库 create_time → Java createTime
+    map-underscore-to-camel-case: true
+    # 打印 SQL 日志，开发阶段方便调试，上线前可关掉
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ---- 自定义配置 ----
+car-sales:
+  # Redis 缓存过期时间（秒）
+  cache:
+    vehicle-list-ttl: 300    # 车型列表缓存 5 分钟
+    vehicle-detail-ttl: 600  # 车型详情缓存 10 分钟

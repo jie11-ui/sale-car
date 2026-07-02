@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车型详情 · MOTORHAUS</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+
+        :root {
+            --d-white:   #FFFFFF;
+            --d-off:     #F7F8FA;
+            --d-line:    #E4E6EA;
+            --d-ink:     #0A0E17;
+            --d-mid:     #6B7280;
+            --d-gold:    #C9A96E;
+            --d-blue:    #1B4FD8;
+        }
+
+        * { box-sizing: border-box; }
+
+        /* ── 导航栏 ── */
+        .navbar { background: rgba(10,14,23,0.96) !important; }
+
+        /* ── 面包屑导航 ── */
+        .d-breadcrumb {
+            position: fixed;
+            top: 72px; left: 0; right: 0;
+            z-index: 100;
+            background: var(--d-white);
+            border-bottom: 1px solid var(--d-line);
+            padding: 0 5vw;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: var(--d-mid);
+        }
+        .d-breadcrumb a {
+            text-decoration: none;
+            color: var(--d-mid);
+            transition: color 0.2s;
+        }
+        .d-breadcrumb a:hover { color: var(--d-ink); }
+        .d-breadcrumb .sep { opacity: 0.4; }
+        .d-breadcrumb .current { color: var(--d-ink); font-weight: 500; }
+
+        /* ── 核心展示区(满版图片) ── */
+        .d-stage {
+            margin-top: 116px; /* 导航栏 + 面包屑高度 */
+            position: relative;
+            background: var(--d-off);
+            overflow: hidden;
+        }
+
+        /* 底部渐变遮罩 */
+        .d-stage::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 120px;
+            background: linear-gradient(to top, var(--d-off) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .d-stage-img-wrap {
+            width: 100%;
+            height: 64vh;
+            min-height: 400px;
+            max-height: 680px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .d-stage-img {
+            width: 88%;
+            max-width: 1100px;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+        }
+        .d-stage-img:hover { transform: scale(1.015); }
+        .d-stage-placeholder {
+            font-size: 9rem;
+            color: rgba(0,0,0,0.06);
+            user-select: none;
+        }
+
+        /* 左上角标签徽章 */
+        .d-stage-badge {
+            position: absolute;
+            top: 1.5rem; left: 5vw;
+            z-index: 2;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            padding: 0.35rem 0.9rem;
+        }
+        .d-tag {
+            font-size: 0.62rem;
+            letter-spacing: 0.14em;
+            padding: 0.25rem 0.7rem;
+            border: 1px solid var(--d-line);
+            color: var(--d-mid);
+            background: transparent;
+        }
+        .d-tag-gold {
+            border-color: var(--d-gold);
+            color: var(--d-gold);
+        }
+        .d-price sub {
+            font-size: 1.1rem;
+            font-family: sans-serif;
+            font-weight: 300;
+            color: var(--d-mid);
+            vertical-align: baseline;
+            margin-left: 0.3rem;
+        }
+        /* ── 核心参数栏 ── */
+        .d-figures {
+            background: var(--d-ink);
+        }
+        .d-figures-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .d-figure {
+            padding: 2.4rem 2rem;
+            border-right: 1px solid rgba(255,255,255,0.07);
+            position: relative;
+        }
+        .d-figure:last-child { border-right: none; }
+        .d-figure-unit {
+            font-size: 0.6rem;
+            letter-spacing: 0.22em;
+            color: var(--d-gold);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .d-figure-val {
+            font-family: sans-serif;
+            font-size: 2.6rem;
+            font-weight: 400;
+            color: #fff;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+        .d-figure-val em {
+            font-style: normal;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.55);
+            font-family: sans-serif;
+            margin-left: 0.3rem;
+        }
+        .d-figure-label {
+            font-size: 0.65rem;
+            letter-spacing: 0.18em;
+            color: rgba(255,255,255,0.35);
+            margin-top: 0.4rem;
+            display: block;
+        }
+        /* 悬停时顶部金色细线 */
+        .d-figure::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--d-gold);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        .d-figure:hover::before { transform: scaleX(1); }
+
+        /* ── 主内容网格 ── */
+        .d-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 5rem 5vw;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 5rem;
+            align-items: start;
+        }
+
+        /* 左侧：车型介绍 + 参数表 */
+        .d-section-kicker {
+            font-size: 0.65rem;
+            letter-spacing: 0.28em;
+            color: var(--d-gold);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .d-section-kicker::before {
+            content: '';
+            display: inline-block;
+            width: 20px; height: 1px;
+            background: var(--d-gold);
+        }
+        .d-section-heading {
+            font-family: 'Georgia', serif;
+            font-size: 1.75rem;
+            font-weight: 400;
+            color: var(--d-ink);
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.01em;
+        }
+        .d-description {
+            font-size: 0.9rem;
+            line-height: 1.95;
+            color: var(--d-mid);
+            margin-bottom: 3.5rem;
+        }
+
+        /* 参数表 */
+        .d-params-wrap {
+            border-top: 2px solid var(--d-ink);
+        }
+        .d-params-head {
+            font-size: 0.65rem;
+            letter-spacing: 0.25em;
+            color: var(--d-mid);
+            padding: 1.2rem 0 0.8rem;
+            border-bottom: 1px solid var(--d-line);
+        }
+        .d-param-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--d-line);
+            transition: background 0.15s;
+        }
+        .d-param-row:hover {
+            background: var(--d-off);
+            margin: 0 -1rem;
+            padding: 1rem;
+        }
+        .d-param-key {
+            font-size: 0.82rem;
+            color: var(--d-mid);
+        }
+        .d-param-val {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--d-ink);
+            text-align: right;
+        }
+
+        /* ── 侧边栏 ── */
+        .d-sidebar { position: sticky; top: 136px; }
+
+        .d-card {
+            background: var(--d-white);
+            border: 1px solid var(--d-line);
+            padding: 2rem;
+        }
+
+        /* 卡片顶部金色细边框 */
+        .d-card-accent {
+            border-top: 3px solid var(--d-gold);
+        }
+
+        .d-card-price-label {
+            font-size: 0.62rem;
+            letter-spacing: 0.2em;
+            color: var(--d-mid);
+            margin-bottom: 0.3rem;
+        }
+        .d-card-price {
+            font-family: sans-serif;
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--d-ink);
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+        .d-card-price sub {
+            font-size: 1rem;
+            font-family: sans-serif;
+            font-weight: 300;
+            color: var(--d-mid);
+            vertical-align: baseline;
+            margin-left: 0.2rem;
+        }
+        .d-card-note {
+            font-size: 0.7rem;
+            color: var(--d-mid);
+            margin-bottom: 1.5rem;
+        }
+        .d-card-divider {
+            height: 1px;
+            background: var(--d-line);
+            margin: 1.5rem 0;
+        }
+        .d-card-heading {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--d-ink);
+            margin-bottom: 0.4rem;
+        }
+        .d-card-sub {
+            font-size: 0.75rem;
+            color: var(--d-mid);
+            line-height: 1.65;
+            margin-bottom: 1.4rem;
+        }
+        .d-card-btn {
+            display: block;
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--d-ink);
+            color: #fff;
+            border: none;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+            margin-bottom: 0.6rem;
+        }
+        .d-card-btn:hover { background: var(--d-blue); }
+        .d-card-btn-ghost {
+            display: block;
+            width: 100%;
+            padding: 0.85rem;
+            background: transparent;
+            color: var(--d-ink);
+            border: 1px solid var(--d-line);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .d-card-btn-ghost:hover {
+            border-color: var(--d-ink);
+        }
+
+        /* 热线电话条 */
+        .d-hotline {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-top: 1.5rem;
+            padding: 1rem 1.2rem;
+            background: var(--d-off);
+            border-left: 2px solid var(--d-gold);
+        }
+        .d-hotline-icon {
+            font-size: 1.2rem;
+            color: var(--d-gold);
+            flex-shrink: 0;
+        }
+        .d-hotline-num {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--d-ink);
+            letter-spacing: 0.04em;
+        }
+        .d-hotline-hours {
+            font-size: 0.68rem;
+            color: var(--d-mid);
+            margin-top: 0.1rem;
+        }
+
+        /* ── 相关车型区块 ── */
+        .d-related {
+            background: var(--d-off);
+            border-top: 1px solid var(--d-line);
+            padding: 5rem 0;
+        }
+        .d-related-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 5vw;
+        }
+        .d-related-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2.5rem;
+        }
+        .d-related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* 相关车型卡片 ── 纯白简洁 */
+        .d-rel-card {
+            background: var(--d-white);
+            border: 1px solid var(--d-line);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+        .d-rel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.09);
+        }
+        .d-rel-img-wrap {
+            background: var(--d-off);
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .d-rel-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 1rem;
+            transition: transform 0.4s ease;
+        }
+        .d-rel-card:hover .d-rel-img-wrap img { transform: scale(1.04); }
+        .d-rel-info {
+            padding: 1.3rem 1.4rem;
+        }
+        .d-rel-brand {
+            font-size: 0.62rem;
+            letter-spacing: 0.18em;
+            color: var(--d-mid);
+            margin-bottom: 0.25rem;
+        }
+        .d-rel-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--d-ink);
+            margin-bottom: 0.6rem;
+        }
+        .d-rel-specs {
+            font-size: 0.72rem;
+            color: var(--d-mid);
+            display: flex;
+            gap: 0.8rem;
+            border-top: 1px solid var(--d-line);
+            padding-top: 0.7rem;
+            margin-bottom: 0.8rem;
+        }
+        .d-rel-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .d-rel-price {
+            font-size: 1.1rem;
+            color: var(--d-ink);
+        }
+        .d-rel-price b { font-weight: 700; }
+        .d-rel-link {
+            font-size: 0.7rem;
+            color: var(--d-blue);
+            letter-spacing: 0.04em;
+        }
+
+        /* ── 骨架屏 ── */
+        .skeleton {
+            background: linear-gradient(90deg, #eee 25%, #f8f8f8 50%, #eee 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .d-skeleton-stage {
+            margin-top: 116px;
+            height: 60vh;
+            min-height: 400px;
+            background: #f4f4f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .d-skeleton-body {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 3rem 5vw;
+        }
+
+        /* ── 弹窗 ── */
+        #bookingModal { display: none; }
+
+        /* ── 响应式布局 ── */
+        @media (max-width: 1024px) {
+            .d-content { grid-template-columns: 1fr; gap: 3rem; }
+            .d-sidebar { position: static; top: auto; }
+            .d-id-right { align-items: flex-start; }
+        }
+        @media (max-width: 768px) {
+            .d-stage-img-wrap { height: 46vw; min-height: 240px; }
+            .d-figures-inner { grid-template-columns: 1fr 1fr; }
+            .d-figure:nth-child(2) { border-right: none; }
+            .d-identity-inner { flex-direction: column; align-items: flex-start; }
+            .d-cta-row { flex-direction: column; align-items: stretch; }
+            .d-cta-row button { text-align: center; }
+        }
+        @media (max-width: 480px) {
+            .d-breadcrumb { display: none; }
+            .d-stage { margin-top: 72px; }
+            .d-content { padding: 3rem 1.5rem; }
+            .d-related-inner { padding: 0 1.5rem; }
+        }
+
+        /* ── 淡入上浮动画 ── */
+        .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .fade-up.visible { opacity: 1; transform: none; }
+    </style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<nav class="navbar scrolled" id="navbar">
+    <div class="nav-inner">
+        <a href="index.html" class="nav-logo">MOTOR<span>HAUS</span></a>
+        <ul class="nav-links">
+            <li><a href="index.html#vehicles">热门车型</a></li>
+            <li><a href="index.html#brands">品牌专区</a></li>
+            <li><a href="index.html#about">关于我们</a></li>
+        </ul>
+        <div id="navAuthArea"><button class="btn-ghost-sm" onclick="openAuthModal()">登录 / 注册</button></div><button class="btn-primary" onclick="openBooking()">预约试驾</button>
+    </div>
+</nav>
+
+<!-- 面包屑 -->
+<div class="d-breadcrumb" id="breadcrumb">
+    <a href="index.html">首页</a>
+    <span class="sep">›</span>
+    <a href="index.html#vehicles">车型</a>
+    <span class="sep">›</span>
+    <span class="current" id="breadcrumbName">加载中…</span>
+</div>
+
+<!-- 主内容 -->
+<div id="detailRoot">
+    <!-- 骨架屏 -->
+    <div class="d-skeleton-stage">
+        <div class="skeleton" style="width:60%;height:40%;border-radius:2px;opacity:0.4;"></div>
+    </div>
+    <div class="d-skeleton-body">
+        <div class="skeleton" style="height:12px;width:100px;margin-bottom:1rem;"></div>
+        <div class="skeleton" style="height:36px;width:280px;margin-bottom:1.5rem;"></div>
+        <div class="skeleton" style="height:12px;width:200px;"></div>
+    </div>
+</div>
+
+<!-- 预约弹窗 -->
+<div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+        <h3>预约试驾</h3>
+        <button class="modal-close" onclick="closeBooking()">×</button>
+        <div class="form-group">
+            <label>您的姓名</label>
+            <input type="text" id="bookName" placeholder="请输入姓名">
+        </div>
+        <div class="form-group">
+            <label>联系电话</label>
+            <input type="text" id="bookPhone" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+            <label>意向车型</label>
+            <select id="bookVehicleId"></select>
+        </div>
+        <div class="form-group">
+            <label>预约日期</label>
+            <input type="date" id="bookDate">
+        </div>
+        <div class="form-group">
+            <label>预约时段</label>
+            <select id="bookTime">
+                <option value="09:00-10:00">09:00 - 10:00</option>
+                <option value="10:00-11:00">10:00 - 11:00</option>
+                <option value="14:00-15:00">14:00 - 15:00</option>
+                <option value="15:00-16:00">15:00 - 16:00</option>
+            </select>
+        </div>
+        <button class="btn-primary btn-block" onclick="submitBooking()">提交预约</button>
+    </div>
+</div>
+
+<!-- 成功弹窗 -->
+<div class="modal-overlay" id="successModal" style="display:none;">
+    <div class="modal" style="text-align:center;padding:3rem 2.5rem;">
+        <div style="font-size:2.5rem;margin-bottom:1.2rem;color:var(--d-gold)">✦</div>
+        <h3 style="margin-bottom:0.8rem;">预约成功</h3>
+        <p style="color:var(--d-mid);font-size:0.88rem;line-height:1.7;margin-bottom:2rem;">
+            感谢您的预约！<br>我们的顾问将在24小时内与您联系确认。
+        </p>
+        <button class="d-card-btn" onclick="document.getElementById('successModal').style.display='none'">
+            好的，知道了
+        </button>
+    </div>
+</div>
+
+<script>
+const API_BASE = 'http://localhost:8080/api';
+
+const CATEGORY_MAP = { sedan:'轿车', suv:'SUV', sports:'跑车', ev:'纯电动', hybrid:'混合动力' };
+const FUEL_MAP     = { gasoline:'燃油', electric:'纯电动', hybrid:'混合动力' };
+const BADGE_MAP    = { new:'badge-new', sale:'badge-sale', ev:'badge-ev', limited:'badge-limited' };
+
+function getParam(k) { return new URLSearchParams(location.search).get(k); }
+
+const vehicleId = getParam('id');
+if (vehicleId) fetchDetail(vehicleId);
+else renderError('未指定车型');
+
+function fetchDetail(id) {
+    fetch(`${API_BASE}/vehicles/${id}`)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 200 && res.data) {
+                renderDetail(res.data);
+                fetchRelated(res.data.brandId, res.data.id);
+            } else renderError('车型不存在或已下架');
+        })
+        .catch(() => renderError('网络异常，请检查后端是否启动'));
+}
+
+function fetchRelated(brandId, currentId) {
+    fetch(`${API_BASE}/vehicles?brandId=${brandId}`)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 200) {
+                const others = res.data.filter(v => v.id !== currentId).slice(0, 3);
+                if (others.length) renderRelated(others);
+            }
+        })
+        .catch(() => {});
+}
+
+/* ── 渲染车型详情 ── */
+function renderDetail(v) {
+    const catZh   = CATEGORY_MAP[v.category]  || v.category;
+    const fuelZh  = FUEL_MAP[v.fuelType]      || v.fuelType;
+    const price   = v.priceTo ? `${v.priceFrom} – ${v.priceTo}` : v.priceFrom;
+    const fullName = `${v.brandNameZh || v.brandName} ${v.name}`;
+
+    document.title = `${fullName} · MOTORHAUS`;
+    document.getElementById('breadcrumbName').textContent = v.name;
+
+    const badgeHtml = (v.badge && v.badge !== 'none')
+        ? `<span class="vehicle-badge ${BADGE_MAP[v.badge] || ''} d-stage-badge">${v.badgeText}</span>` : '';
+
+    document.getElementById('detailRoot').innerHTML = `
+
+        <!-- 车型主图 -->
+        <section class="d-stage">
+            ${badgeHtml}
+            <div class="d-stage-img-wrap">
+                ${v.imageUrl
+                    ? `<img class="d-stage-img" src="${v.imageUrl}" alt="${v.name}">`
+                    : `<div class="d-stage-placeholder">🚗</div>`}
+            </div>
+        </section>
+
+        <!-- 核心参数栏 -->
+        <div class="d-figures">
+            <div class="d-figures-inner">
+                <div class="d-figure">
+                    <span class="d-figure-unit">最大功率</span>
+                    <div class="d-figure-val">${v.power || '—'}<em> HP</em></div>
+                    <span class="d-figure-label">MAXIMUM POWER</span>
+                </div>
+                <div class="d-figure">
+                    <span class="d-figure-unit">0 – 100 km/h</span>
+                    <div class="d-figure-val">${v.acceleration || '—'}<em> s</em></div>
+                    <span class="d-figure-label">ACCELERATION</span>
+                </div>
+                <div class="d-figure">
+                    <span class="d-figure-unit">最高车速</span>
+                    <div class="d-figure-val">${v.topSpeed || '—'}<em> km/h</em></div>
+                    <span class="d-figure-label">TOP SPEED</span>
+                </div>
+                <div class="d-figure">
+                    <span class="d-figure-unit">能源类型</span>
+                    <div class="d-figure-val" style="font-size:1.5rem;padding-top:0.4rem">${fuelZh}</div>
+                    <span class="d-figure-label">ENERGY TYPE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="d-content">
+            <div class="d-main fade-up">
+                <p class="d-section-kicker">车型介绍</p>
+                <h2 class="d-section-heading">关于这款车型</h2>
+                <p class="d-description">
+                    ${v.description ||
+                        `${fullName} 是一款${catZh}，搭载 ${v.engine || '先进动力系统'}，最大功率 ${v.power} HP，0–100 km/h 加速仅需 ${v.acceleration} 秒。无论是日常通勤还是长途出行，每一次驾驶都是对驾控乐趣的极致诠释。起售价 ${v.priceFrom} 万元，欢迎预约专属试驾体验。`
+                    }
+                </p>
+
+                <!-- 参数表 -->
+                <div id="d-params" class="d-params-wrap fade-up">
+                    <div class="d-params-head">完整参数规格</div>
+              ${buildParams(v)}
+            </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <aside class="d-sidebar fade-up">
+                <div class="d-card d-card-accent">
+                    <p class="d-card-price-label">参考价格区间</p>
+                    <div class="d-card-price">¥ ${price}<sub>万</sub></div>
+                    <p class="d-card-note">具体价格以门店最终报价为准</p>
+                    <div class="d-card-divider"></div>
+                    <p class="d-card-heading">预约专属试驾</p>
+                    <p class="d-card-sub">填写预约信息，品牌顾问将在 24 小时内与您联系，为您安排一对一专属体验。</p>
+                    <button class="d-card-btn" onclick="openBooking()">立即预约试驾</button>
+                    <button id="favBtnSide" class="d-card-btn-ghost" onclick="toggleFavorite()" style="margin-top:.6rem;">&#9825; 收藏此车型</button>
+<!--                    <button class="d-card-btn-ghost" onclick="document.getElementById('d-params').scrollIntoView({behavior:'smooth'})">查看完整参数</button>-->
+                    <div class="d-hotline">
+                        <span class="d-hotline-icon">☎</span>
+                        <div>
+                            <div class="d-hotline-num">400-888-MOTO</div>
+                            <div class="d-hotline-hours">顾问热线 · 每日 09:00 – 21:00</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- 相关车型占位 -->
+        <div id="relatedSection"></div>
+    `;
+
+    // 预填预约弹窗车型选项
+    document.getElementById('bookVehicleId').innerHTML =
+        `<option value="${v.id}">${fullName}</option>`;
+
+    initFavorite(v.id);
+    initScrollAnimation();
+}
+
+/* ── 参数表构建 ── */
+function buildParams(v) {
+    const rows = [
+        ['品牌',        `${v.brandName || ''} ${v.brandNameZh ? '（' + v.brandNameZh + '）' : ''}`],
+        ['车型名称',    v.name],
+        ['分类',        CATEGORY_MAP[v.category] || v.category],
+        ['能源类型',    FUEL_MAP[v.fuelType] || v.fuelType],
+        ['发动机 / 动力', v.engine || '—'],
+        ['最大功率',    v.power ? `${v.power} HP` : '—'],
+        ['0–100 加速',  v.acceleration ? `${v.acceleration} 秒` : '—'],
+        ['最高车速',    v.topSpeed ? `${v.topSpeed} km/h` : '—'],
+        ['起售价格',    `¥ ${v.priceFrom} 万`],
+        ['最高价格',    v.priceTo ? `¥ ${v.priceTo} 万` : '—'],
+    ];
+    return rows.map(([k, val]) => `
+        <div class="d-param-row">
+            <span class="d-param-key">${k}</span>
+            <span class="d-param-val">${val || '—'}</span>
+        </div>
+    `).join('');
+}
+
+/* ── 相关车型 ── */
+function renderRelated(vehicles) {
+    const el = document.getElementById('relatedSection');
+    if (!el) return;
+    el.innerHTML = `
+        <section class="d-related">
+            <div class="d-related-inner">
+                <div class="d-related-header">
+                    <div>
+                        <p class="d-section-kicker" style="margin-bottom:0.5rem">同品牌车型</p>
+                        <h2 style="font-family:'Georgia',serif;font-size:1.6rem;font-weight:400;color:var(--d-ink)">您可能也感兴趣</h2>
+                    </div>
+                    <a href="vehicles.html" style="font-size:0.78rem;color:var(--d-blue);text-decoration:none;letter-spacing:0.06em;">查看全部车型 →</a>
+                </div>
+                <div class="d-related-grid">
+                    ${vehicles.map(v => `
+                        <div class="d-rel-card fade-up" onclick="location.href='detail.html?id=${v.id}'">
+                            <div class="d-rel-img-wrap">
+                                ${v.imageUrl ? `<img src="${v.imageUrl}" alt="${v.name}">` : '<span style="font-size:4rem;color:rgba(0,0,0,0.08)">🚗</span>'}
+                                ${v.badge && v.badge !== 'none'
+                                    ? `<span class="vehicle-badge badge-${v.badge}" style="position:absolute;top:0.8rem;left:0.8rem;">${v.badgeText}</span>` : ''}
+                            </div>
+                            <div class="d-rel-info">
+                                <div class="d-rel-brand">${v.brandName || ''} · ${v.brandNameZh || ''}</div>
+                                <div class="d-rel-name">${v.name}</div>
+                                <div class="d-rel-specs">
+                                    <span>${v.power} HP</span>
+                                    <span>${v.acceleration}s 加速</span>
+                                    <span>${FUEL_MAP[v.fuelType] || v.fuelType}</span>
+                                </div>
+                                <div class="d-rel-footer">
+                                    <div class="d-rel-price">¥ <b>${v.priceFrom}</b> 万起</div>
+                                    <span class="d-rel-link">查看详情 →</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </section>
+    `;
+    initScrollAnimation();
+}
+
+/* ── 错误页面 ── */
+function renderError(msg) {
+    document.getElementById('detailRoot').innerHTML = `
+        <div style="min-height:80vh;display:flex;align-items:center;justify-content:center;
+                    flex-direction:column;gap:1.2rem;padding:3rem;text-align:center;margin-top:116px;">
+            <p style="font-size:0.7rem;letter-spacing:0.3em;color:var(--d-gold)">ERROR</p>
+            <h2 style="font-family:'Georgia',serif;font-size:2rem;font-weight:400;">${msg}</h2>
+            <p style="color:var(--d-mid);font-size:0.88rem;">该车型可能已下架或链接有误</p>
+            <a href="index.html" style="display:inline-block;margin-top:1rem;padding:0.75rem 2rem;
+               background:var(--d-ink);color:#fff;text-decoration:none;font-size:0.78rem;
+               letter-spacing:0.08em;">返回首页</a>
+        </div>
+    `;
+}
+
+/* ── 预约弹窗 ── */
+function openBooking()  { document.getElementById('bookingModal').style.display = 'flex'; }
+function closeBooking() { document.getElementById('bookingModal').style.display = 'none'; }
+
+function submitBooking() {
+    const data = {
+        vehicleId:   parseInt(document.getElementById('bookVehicleId').value),
+        name:        document.getElementById('bookName').value.trim(),
+        phone:       document.getElementById('bookPhone').value.trim(),
+        appointDate: document.getElementById('bookDate').value,
+        appointTime: document.getElementById('bookTime').value
+    };
+    if (!data.name || !data.phone || !data.vehicleId || !data.appointDate) {
+        alert('请填写完整预约信息'); return;
+    }
+    fetch(`${API_BASE}/test-drive`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.code === 200) {
+            closeBooking();
+            document.getElementById('successModal').style.display = 'flex';
+        } else alert('预约失败：' + res.message);
+    })
+    .catch(() => alert('网络异常，请稍后重试'));
+}
+
+document.addEventListener('click', e => {
+    if (e.target.id === 'bookingModal') closeBooking();
+    if (e.target.id === 'successModal') e.target.style.display = 'none';
+});
+
+window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+});
+
+function initScrollAnimation() {
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+}
+</script>
+
+<!-- 页脚 -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <a href="index.html" class="nav-logo" style="font-size:1.6rem">MOTOR<span>HAUS</span></a>
+            <p>顶级汽车销售平台 · 专注豪华品质</p>
+        </div>
+        <div class="footer-links">
+            <div class="footer-col">
+                <h5>产品</h5>
+                <a href="index.html#vehicles">全部车型</a>
+                <a href="index.html#brands">品牌专区</a>
+                <a href="#" onclick="openBooking()">预约试驾</a>
+            </div>
+            <div class="footer-col">
+                <h5>关于</h5>
+                <a href="index.html#about">关于我们</a>
+                <a href="#">联系我们</a>
+                <a href="#">招聘信息</a>
+            </div>
+            <div class="footer-col">
+                <h5>服务</h5>
+                <a href="#">车辆金融</a>
+                <a href="#">置换服务</a>
+                <a href="#">售后保障</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2025 MotorHaus 汽车销售平台 · 保留所有权利</p>
+    </div>
+</footer>
+
+
+<!-- ========== 登录/注册弹窗 ========== -->
+<div class="modal-overlay" id="authModal" style="display:none;">
+  <div class="modal" style="max-width:420px;">
+    <button class="modal-close" onclick="closeAuthModal()">×</button>
+    <!-- Tab -->
+    <div style="display:flex;border-bottom:2px solid #e4e6ea;margin-bottom:1.8rem;">
+      <button id="tabLogin" onclick="switchAuthTab('login')"
+        style="flex:1;padding:.7rem;background:none;border:none;font-size:.85rem;letter-spacing:.08em;cursor:pointer;
+               border-bottom:2px solid #0a0e17;margin-bottom:-2px;font-weight:600;color:#0a0e17;">登录</button>
+      <button id="tabRegister" onclick="switchAuthTab('register')"
+        style="flex:1;padding:.7rem;background:none;border:none;font-size:.85rem;letter-spacing:.08em;cursor:pointer;
+               border-bottom:2px solid transparent;margin-bottom:-2px;color:#9ca3af;">注册</button>
+    </div>
+    <!-- 登录面板 -->
+    <div id="panelLogin">
+      <h3 style="margin-bottom:1.4rem;font-family:Georgia,serif;font-weight:400;">欢迎回来</h3>
+      <div class="form-group"><label>用户名</label><input type="text" id="loginUsername" placeholder="请输入用户名"></div>
+      <div class="form-group"><label>密码</label><input type="password" id="loginPassword" placeholder="请输入密码"></div>
+      <div id="loginError" style="font-size:.78rem;margin-bottom:.8rem;display:none;"></div>
+      <button class="btn-primary btn-block" onclick="submitLogin()">登录</button>
+    </div>
+    <!-- 注册面板 -->
+    <div id="panelRegister" style="display:none;">
+      <h3 style="margin-bottom:1.4rem;font-family:Georgia,serif;font-weight:400;">创建账号</h3>
+      <div class="form-group"><label>用户名<span style="color:#9ca3af;font-size:.7rem;margin-left:.4rem">3-20位</span></label><input type="text" id="regUsername" placeholder="请输入用户名"></div>
+      <div class="form-group"><label>密码<span style="color:#9ca3af;font-size:.7rem;margin-left:.4rem">至少6位</span></label><input type="password" id="regPassword" placeholder="请输入密码"></div>
+      <div class="form-group"><label>真实姓名<span style="color:#9ca3af;font-size:.7rem;margin-left:.4rem">选填</span></label><input type="text" id="regRealName" placeholder="请输入真实姓名"></div>
+      <div class="form-group"><label>手机号<span style="color:#9ca3af;font-size:.7rem;margin-left:.4rem">选填</span></label><input type="text" id="regPhone" placeholder="请输入手机号"></div>
+      <div id="regError" style="font-size:.78rem;margin-bottom:.8rem;display:none;"></div>
+      <button class="btn-primary btn-block" onclick="submitRegister()">注册</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== 收藏功能 (detail页专用) ========== */
+let _favVehicleId = null;
+let _pendingFav   = false;
+
+function onLoginSuccess() {
+    if (_pendingFav) { _pendingFav = false; doToggleFav(); }
+}
+function onLogout() { updateFavBtns(false); }
+
+function initFavorite(vehicleId) {
+    _favVehicleId = vehicleId;
+    const token = getToken();
+    if (!token) { updateFavBtns(false); return; }
+    fetch(`${API_BASE}/favorites/check?vehicleId=${vehicleId}`, {
+        headers: {'Authorization': 'Bearer ' + token}
+    }).then(r => r.json())
+      .then(res => { if (res.code === 200) updateFavBtns(res.data.favorited); })
+      .catch(() => {});
+}
+
+function toggleFavorite() {
+    if (!getToken()) { _pendingFav = true; openAuthModal(); return; }
+    doToggleFav();
+}
+
+async function doToggleFav() {
+    if (!_favVehicleId) return;
+    try {
+        const res  = await fetch(`${API_BASE}/favorites/toggle`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken()},
+            body: JSON.stringify({ vehicleId: _favVehicleId })
+        });
+        const data = await res.json();
+        if (data.code === 200) updateFavBtns(data.data.favorited);
+        else if (data.code === 401) openAuthModal();
+        else alert(data.message || '操作失败');
+    } catch (e) { alert('网络异常，请稍后重试'); }
+}
+
+function updateFavBtns(favorited) {
+    ['favBtnTop', 'favBtnSide'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.innerHTML  = favorited ? '&#9829; 已收藏' : '&#9825; 收藏';
+        btn.style.borderColor = favorited ? '#c9a96e' : '';
+        btn.style.color       = favorited ? '#c9a96e' : '';
+    });
+}
+</script>
+<script>
+/* ========== 认证 & 收藏 共用逻辑 ========== */
+const TOKEN_KEY = 'mh_token';
+const USER_KEY  = 'mh_user';
+function getToken() { return localStorage.getItem(TOKEN_KEY); }
+function getUser()  { const u = localStorage.getItem(USER_KEY); return u ? JSON.parse(u) : null; }
+function saveAuth(token, user) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+function clearAuth() { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
+
+/* 刷新导航栏登录状态 */
+function refreshNavAuth() {
+    const area = document.getElementById('navAuthArea');
+    if (!area) return;
+    const user = getUser();
+    if (user) {
+        area.innerHTML =
+            `<span class="nav-username">✦ ${user.username}</span>` +
+            `<button class="btn-ghost-sm" onclick="openFavList()">♡ 收藏</button>` +
+            `<button class="btn-ghost-sm" onclick="doLogout()">退出</button>`;
+    } else {
+        area.innerHTML = `<button class="btn-ghost-sm" onclick="openAuthModal()">登录 / 注册</button>`;
+    }
+}
+
+/* 弹窗 */
+function openAuthModal()  { document.getElementById('authModal').style.display = 'flex'; switchAuthTab('login'); }
+function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
+
+function switchAuthTab(tab) {
+    const L = tab === 'login';
+    document.getElementById('panelLogin').style.display    = L ? 'block' : 'none';
+    document.getElementById('panelRegister').style.display = L ? 'none'  : 'block';
+    const tL = document.getElementById('tabLogin');
+    const tR = document.getElementById('tabRegister');
+    tL.style.borderBottomColor = L ? '#0a0e17' : 'transparent';
+    tL.style.color      = L ? '#0a0e17' : '#9ca3af';
+    tL.style.fontWeight = L ? '600' : '400';
+    tR.style.borderBottomColor = L ? 'transparent' : '#0a0e17';
+    tR.style.color      = L ? '#9ca3af' : '#0a0e17';
+    tR.style.fontWeight = L ? '400' : '600';
+}
+
+/* 登录 */
+async function submitLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errEl    = document.getElementById('loginError');
+    errEl.style.display = 'none';
+    if (!username || !password) { showAuthErr(errEl, '请填写用户名和密码'); return; }
+    try {
+        const res  = await fetch(`${API_BASE}/user/login`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.code === 200) {
+            saveAuth(data.data.token, { username: data.data.username, realName: data.data.realName, userId: data.data.userId });
+            closeAuthModal();
+            refreshNavAuth();
+            if (typeof onLoginSuccess === 'function') onLoginSuccess();
+        } else showAuthErr(errEl, data.message || '登录失败');
+    } catch (e) { showAuthErr(errEl, '网络异常，请稍后重试'); }
+}
+
+/* 注册 */
+async function submitRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const realName = document.getElementById('regRealName').value.trim();
+    const phone    = document.getElementById('regPhone').value.trim();
+    const errEl    = document.getElementById('regError');
+    errEl.style.display = 'none';
+    if (!username || !password) { showAuthErr(errEl, '请填写用户名和密码'); return; }
+    try {
+        const res  = await fetch(`${API_BASE}/user/register`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ username, password, realName, phone })
+        });
+        const data = await res.json();
+        if (data.code === 200) {
+            switchAuthTab('login');
+            document.getElementById('loginUsername').value = username;
+            const le = document.getElementById('loginError');
+            le.textContent = '注册成功，请登录';
+            le.style.color = '#16a34a';
+            le.style.display = 'block';
+        } else showAuthErr(errEl, data.message || '注册失败');
+    } catch (e) { showAuthErr(errEl, '网络异常，请稍后重试'); }
+}
+
+/* 退出 */
+async function doLogout() {
+    const token = getToken();
+    if (token) fetch(`${API_BASE}/user/logout`, { method: 'POST', headers: {'Authorization': 'Bearer ' + token} }).catch(() => {});
+    clearAuth();
+    refreshNavAuth();
+    if (typeof onLogout === 'function') onLogout();
+}
+
+/* 我的收藏列表弹窗 */
+function openFavList() {
+    const token = getToken();
+    if (!token) { openAuthModal(); return; }
+    fetch(`${API_BASE}/favorites/my`, { headers: {'Authorization': 'Bearer ' + token} })
+        .then(r => r.json())
+        .then(res => { if (res.code === 200) showFavModal(res.data); else alert(res.message); })
+        .catch(() => alert('网络异常'));
+}
+
+function showFavModal(list) {
+    let m = document.getElementById('favListModal');
+    if (!m) {
+        m = document.createElement('div');
+        m.id = 'favListModal';
+        m.className = 'modal-overlay';
+        m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+        document.body.appendChild(m);
+    }
+    m.innerHTML = `<div class="modal" style="max-width:520px;max-height:80vh;overflow-y:auto;">
+        <button class="modal-close" onclick="document.getElementById('favListModal').style.display='none'">×</button>
+        <h3 style="margin-bottom:1.4rem;font-family:Georgia,serif;font-weight:400;">♡ 我的收藏</h3>
+        ${list.length === 0
+            ? '<p style="color:#9ca3af;text-align:center;padding:2rem 0;">暂无收藏车型</p>'
+            : list.map(f => `
+                <div onclick="location.href='detail.html?id=${f.vehicleId}'"
+                     style="display:flex;gap:1rem;align-items:center;padding:.9rem 0;border-bottom:1px solid #e4e6ea;cursor:pointer;">
+                  ${f.imageUrl
+                    ? `<img src="${f.imageUrl}" style="width:80px;height:56px;object-fit:contain;background:#f7f8fa;border-radius:2px;flex-shrink:0;">`
+                    : '<div style="width:80px;height:56px;background:#f7f8fa;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;">🚗</div>'}
+                  <div style="flex:1;">
+                    <div style="font-size:.7rem;color:#9ca3af;letter-spacing:.1em;margin-bottom:.2rem;">${f.brandNameZh || ''}</div>
+                    <div style="font-size:.95rem;font-weight:600;color:#0a0e17;">${f.vehicleName}</div>
+                    <div style="font-size:.85rem;color:#c9a96e;margin-top:.2rem;">¥ ${f.priceFrom} 万起</div>
+                  </div>
+                  <span style="font-size:.7rem;color:#6b7280;">查看详情 →</span>
+                </div>`).join('')}
+    </div>`;
+    m.style.display = 'flex';
+}
+
+function showAuthErr(el, msg, color) {
+    el.textContent  = msg;
+    el.style.color  = color || '#dc2626';
+    el.style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    refreshNavAuth();
+    document.getElementById('authModal').addEventListener('click', e => {
+        if (e.target.id === 'authModal') closeAuthModal();
+    });
+});
+</script>
+</body>
+</html>

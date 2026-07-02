@@ -1,0 +1,561 @@
+/* ==========================================
+   MOTORHAUS 汽车销售平台 - 主样式
+   ========================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --steel:   #07111F;
+    --steel-2: #0E1F35;
+    --blue:    #1B4FD8;
+    --blue-lt: #3A6FFF;
+    --accent:  #C9A96E;   /* 金色点缀 */
+    --white:   #FFFFFF;
+    --gray:    #F6F7F9;
+    --text:    #4A5568;
+    --border:  #E2E8F0;
+    --font-display: 'Bahnschrift', 'Microsoft YaHei', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif; color: var(--steel); overflow-x: hidden; }
+
+/* ========== 导航栏 ========== */
+.navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    transition: background 0.4s, box-shadow 0.4s;
+    background: transparent;
+}
+.navbar.scrolled {
+    background: rgba(7,17,31,0.96);
+    box-shadow: 0 2px 24px rgba(0,0,0,0.3);
+    backdrop-filter: blur(12px);
+}
+.nav-inner {
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 2.5rem; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+    font-size: 1.4rem; font-weight: 700;
+    letter-spacing: 0.12em; text-decoration: none; color: var(--white);
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+    text-decoration: none; color: rgba(255,255,255,0.75);
+    font-size: 0.85rem; letter-spacing: 0.08em;
+    transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+/* ========== 按钮 ========== */
+.btn-primary {
+    background: var(--blue); color: white;
+    padding: 0.65rem 1.8rem; border: none;
+    font-size: 0.82rem; letter-spacing: 0.06em;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--blue-lt); transform: translateY(-1px); }
+
+.btn-ghost {
+    background: transparent; color: var(--white);
+    padding: 0.65rem 1.8rem;
+    border: 1px solid rgba(255,255,255,0.5);
+    font-size: 0.82rem; letter-spacing: 0.06em;
+    cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-outline {
+    background: transparent; color: var(--steel);
+    padding: 0.6rem 1.5rem; border: 1.5px solid var(--steel);
+    font-size: 0.85rem; cursor: pointer;
+}
+.btn-block { width: 100%; padding: 0.9rem; margin-top: 1rem; font-size: 0.9rem; }
+
+/* ========== Hero 轮播 ========== */
+.hero { width: 100%; height: 100vh; position: relative; }
+.hero .swiper-wrapper { height: 100%; }
+
+.hero-slide {
+    height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 8vw; padding-top: 72px;
+    position: relative;
+    background-size: cover; background-position: center;
+}
+
+/* 每张幻灯片背景 — 使用渐变模拟高级感，支持替换为真实图片 */
+.slide-1 {
+    background: linear-gradient(120deg, #07111F 0%, #0E2040 40%, #1A3060 100%);
+}
+.slide-2 {
+    background: linear-gradient(120deg, #05140A 0%, #0A2015 40%, #0D3020 100%);
+}
+.slide-3 {
+    background: linear-gradient(120deg, #180404 0%, #2A0808 40%, #3D0C0C 100%);
+}
+
+/* 真实图片覆盖：如果有图，背景图叠加在渐变上 */
+.hero-slide[style*="background-image"] {
+    background-size: cover; background-position: center;
+}
+
+.slide-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+}
+
+/* 右侧对角线装饰 */
+.hero-slide::before {
+    content: '';
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 35%;
+    background: linear-gradient(135deg, transparent 40%, rgba(201,169,110,0.04) 100%);
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative; z-index: 2;
+    max-width: 620px; color: white;
+}
+.hero-tag {
+    font-size: 0.72rem; letter-spacing: 0.3em;
+    color: var(--accent); margin-bottom: 1.8rem;
+    display: flex; align-items: center; gap: 0.8rem;
+}
+.hero-tag::before {
+    content: ''; display: inline-block;
+    width: 32px; height: 1px; background: var(--accent);
+}
+.hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 6vw, 5.5rem);
+    font-weight: 700; line-height: 1.05; margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-sub {
+    font-size: 0.95rem; color: rgba(255,255,255,0.55);
+    margin-bottom: 2.8rem; line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; }
+
+/* 幻灯片角落计数器 */
+.slide-counter {
+    position: absolute; right: 5vw; bottom: 5vh;
+    z-index: 2; text-align: right;
+    color: rgba(255,255,255,0.4);
+}
+.slide-num {
+    display: block; font-size: 3rem;
+    font-family: var(--font-display); line-height: 1;
+    color: rgba(201,169,110,0.3); font-weight: 700;
+}
+.slide-label {
+    font-size: 0.7rem; letter-spacing: 0.2em;
+}
+
+/* 分页器 */
+.swiper-pagination { bottom: 3vh !important; }
+.swiper-pagination-bullet {
+    width: 24px; height: 2px; border-radius: 0 !important;
+    background: rgba(255,255,255,0.3) !important; opacity: 1 !important;
+    transition: all 0.3s;
+}
+.swiper-pagination-bullet-active {
+    background: var(--accent) !important; width: 48px !important;
+}
+
+/* 进度条 */
+.swiper-progress {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: rgba(255,255,255,0.1); z-index: 10;
+}
+.swiper-progress-bar {
+    height: 100%; background: var(--accent);
+    width: 0; transition: width 0.1s linear;
+}
+
+/* 前后翻页按钮 */
+.hero-prev, .hero-next {
+    color: rgba(255,255,255,0.6) !important;
+    width: 44px !important; height: 44px !important;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    transition: all 0.2s;
+}
+.hero-prev:hover, .hero-next:hover {
+    color: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+.hero-prev::after, .hero-next::after { font-size: 14px !important; }
+
+/* 滚动提示 */
+.scroll-hint {
+    position: absolute; left: 50%; bottom: 2.5vh;
+    transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column;
+    align-items: center; gap: 0.5rem;
+    color: rgba(255,255,255,0.35); font-size: 0.65rem; letter-spacing: 0.15em;
+    animation: scrollBounce 2s ease-in-out infinite;
+}
+.scroll-line {
+    width: 1px; height: 32px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+}
+@keyframes scrollBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* ========== 数据统计栏 ========== */
+.stats-bar {
+    background: var(--steel); color: white;
+    padding: 0;
+}
+.stats-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+}
+.stat-item {
+    flex: 1; padding: 2.5rem 2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+}
+.stat-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 700; color: var(--accent);
+}
+.stat-label { font-size: 0.75rem; letter-spacing: 0.15em; color: rgba(255,255,255,0.4); }
+.stat-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.1); }
+
+/* ========== 通用区块 ========== */
+.section { max-width: 1280px; margin: 0 auto; padding: 6rem 2.5rem; }
+.section-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 2.5rem;
+}
+.section-header h2 {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 700;
+}
+.section-eyebrow {
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    color: var(--blue); margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.6rem;
+}
+.section-eyebrow::before {
+    content: ''; display: inline-block;
+    width: 20px; height: 1px; background: var(--blue);
+}
+.link-more { font-size: 0.82rem; color: var(--blue); text-decoration: none; letter-spacing: 0.05em; }
+.link-more:hover { color: var(--blue-lt); }
+
+/* ========== 筛选按钮 ========== */
+.filter-bar { display: flex; gap: 0.5rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+.filter-btn {
+    padding: 0.5rem 1.4rem; background: none;
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 0.82rem; letter-spacing: 0.05em;
+    cursor: pointer; transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active {
+    background: var(--steel); border-color: var(--steel); color: white;
+}
+
+/* ========== 车型卡片 ========== */
+.vehicles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+.vehicle-card {
+    border: 1px solid var(--border); background: white;
+    transition: transform 0.3s, box-shadow 0.3s; cursor: pointer;
+}
+.vehicle-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(27,79,216,0.12); }
+.vehicle-card-img {
+    height: 210px; display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; color: #ccc;
+    position: relative; overflow: hidden;
+    background: #f4f6fa !important;
+}
+.vehicle-card-img img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    padding: 12px;
+    transition: transform 0.4s ease;
+}
+.vehicle-card:hover .vehicle-card-img img { transform: scale(1.04); }
+.vehicle-badge {
+    position: absolute; top: 1rem; left: 1rem;
+    font-size: 0.6rem; padding: 0.2rem 0.6rem;
+    font-weight: 700; letter-spacing: 0.12em;
+}
+.badge-new     { background: var(--blue); color: white; }
+.badge-sale    { background: #E53E3E; color: white; }
+.badge-ev      { background: #38A169; color: white; }
+.badge-limited { background: var(--accent); color: var(--steel); }
+.vehicle-info { padding: 1.5rem; }
+.vehicle-brand { font-size: 0.62rem; letter-spacing: 0.22em; color: var(--text); margin-bottom: 0.3rem; }
+.vehicle-name  { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.8rem; letter-spacing: 0.02em; }
+.vehicle-specs {
+    display: flex; gap: 1rem; font-size: 0.72rem; color: var(--text);
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+}
+.vehicle-footer { display: flex; justify-content: space-between; align-items: center; }
+.vehicle-price { font-size: 1.4rem; font-weight: 300; }
+.vehicle-price b { font-weight: 700; }
+.vehicle-btn {
+    font-size: 0.72rem; color: var(--blue); background: none;
+    border: 1px solid var(--blue); padding: 0.4rem 0.9rem; cursor: pointer;
+    transition: all 0.2s;
+}
+.vehicle-btn:hover { background: var(--blue); color: white; }
+
+/* ========== 品牌专区 ========== */
+.brands-section { background: var(--gray); }
+
+.brand-tabs {
+    display: flex; gap: 0; margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+}
+.brand-tab {
+    padding: 0.8rem 1.5rem; background: none; border: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    font-size: 0.82rem; color: var(--text); cursor: pointer;
+    letter-spacing: 0.05em; transition: all 0.2s;
+}
+.brand-tab:hover { color: var(--steel); }
+.brand-tab.active { color: var(--steel); border-bottom-color: var(--steel); font-weight: 600; }
+
+.brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.brand-card {
+    background: white; border: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 1rem;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+}
+.brand-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent);
+    transform: scaleX(0); transition: transform 0.3s;
+}
+.brand-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+.brand-card:hover::after { transform: scaleX(1); }
+
+.brand-logo-wrap {
+    width: 72px; height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+}
+.brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+
+.brand-card-name { font-weight: 700; font-size: 1rem; letter-spacing: 0.05em; }
+.brand-card-name-zh { font-size: 0.75rem; color: var(--text); }
+.brand-card-origin {
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--accent); background: rgba(201,169,110,0.08);
+    padding: 0.2rem 0.6rem;
+}
+.brand-card-models {
+    font-size: 0.72rem; color: var(--text);
+    display: flex; align-items: center; gap: 0.3rem;
+}
+.brand-card-models strong { color: var(--steel); }
+
+/* ========== 品牌弹窗 ========== */
+.brand-modal { width: 620px; max-width: 95vw; }
+.brand-modal-header {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+.brand-modal-logo {
+    width: 64px; height: 64px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; background: var(--gray); border-radius: 2px;
+}
+.brand-modal-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.brand-modal-origin { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 0.3rem; }
+.brand-modal-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+.brand-modal-desc { font-size: 0.82rem; color: var(--text); line-height: 1.7; }
+
+.brand-modal-stats {
+    display: flex; gap: 0;
+    background: var(--gray); margin-bottom: 1.5rem;
+}
+.brand-stat {
+    flex: 1; padding: 1.2rem;
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+    border-right: 1px solid var(--border);
+}
+.brand-stat:last-child { border-right: none; }
+.brand-stat-num { font-size: 1.6rem; font-weight: 700; color: var(--steel); }
+.brand-stat-label { font-size: 0.7rem; color: var(--text); letter-spacing: 0.1em; }
+
+.brand-modal-vehicles { margin-bottom: 1.5rem; }
+.brand-modal-vehicles h5 { font-size: 0.78rem; letter-spacing: 0.15em; color: var(--text); margin-bottom: 1rem; }
+.brand-vehicle-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.brand-vehicle-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.8rem 1rem; border: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+    font-size: 0.85rem;
+}
+.brand-vehicle-item:hover { background: var(--gray); }
+.brand-vehicle-item .price { color: var(--blue); font-weight: 600; }
+
+/* ========== 关于我们 ========== */
+.about-section { background: var(--steel); color: white; padding: 8rem 0; }
+.about-inner {
+    max-width: 1280px; margin: 0 auto; padding: 0 2.5rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+}
+.about-text h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.2; margin-bottom: 1.5rem; margin-top: 0.5rem;
+}
+.about-text h2 em { font-style: normal; color: var(--accent); }
+.about-text > p { color: rgba(255,255,255,0.55); line-height: 1.8; margin-bottom: 2.5rem; font-size: 0.9rem; }
+
+.about-features { display: flex; flex-direction: column; gap: 1.5rem; }
+.about-feature { display: flex; gap: 1.2rem; }
+.feature-icon {
+    color: var(--accent); font-size: 0.9rem; margin-top: 0.2rem; flex-shrink: 0;
+}
+.about-feature h4 { font-size: 0.9rem; margin-bottom: 0.3rem; }
+.about-feature p { font-size: 0.8rem; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+.about-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+.about-card {
+    padding: 2rem 1.5rem;
+    display: flex; flex-direction: column; gap: 0.4rem;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+.about-card-1 { background: rgba(201,169,110,0.08); border-color: rgba(201,169,110,0.2); }
+.about-card-2 { background: rgba(27,79,216,0.1); border-color: rgba(27,79,216,0.2); }
+.about-card-3 { background: rgba(255,255,255,0.03); }
+.about-card-4 { background: rgba(255,255,255,0.03); }
+.about-card-num {
+    font-family: var(--font-display);
+    font-size: 2.2rem; font-weight: 700; color: var(--accent);
+}
+.about-card-label { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 0.12em; }
+
+/* ========== 弹窗通用 ========== */
+.modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 999; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+}
+.modal {
+    background: white; padding: 2.5rem; width: 480px; max-width: 92vw;
+    position: relative; max-height: 90vh; overflow-y: auto;
+}
+.modal h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.5rem; }
+.modal-close {
+    position: absolute; top: 1rem; right: 1.5rem;
+    font-size: 1.5rem; background: none; border: none; cursor: pointer; color: var(--text);
+    line-height: 1;
+}
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.8rem; margin-bottom: 0.4rem; color: var(--text); letter-spacing: 0.05em; }
+.form-group input, .form-group select {
+    width: 100%; padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border); font-size: 0.9rem; outline: none;
+    transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--blue); }
+
+/* ========== 加载提示 ========== */
+.loading-tip { color: var(--text); padding: 3rem; text-align: center; width: 100%; }
+
+/* ========== 页脚 ========== */
+.footer { background: #030C16; color: rgba(255,255,255,0.4); }
+.footer-inner {
+    max-width: 1280px; margin: 0 auto; padding: 4rem 2.5rem;
+    display: flex; justify-content: space-between; gap: 4rem;
+}
+.footer-brand p { font-size: 0.8rem; margin-top: 1rem; line-height: 1.6; }
+.footer-links { display: flex; gap: 4rem; }
+.footer-col { display: flex; flex-direction: column; gap: 0.8rem; }
+.footer-col h5 {
+    font-size: 0.7rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.6);
+    margin-bottom: 0.5rem;
+}
+.footer-col a {
+    text-decoration: none; color: rgba(255,255,255,0.35);
+    font-size: 0.82rem; transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 1.5rem 2.5rem; text-align: center;
+    font-size: 0.75rem; max-width: 1280px; margin: 0 auto;
+}
+
+/* ========== 滚动动画 ========== */
+.fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+.fade-up.visible { opacity: 1; transform: none; }
+
+/* ========== 响应式 ========== */
+@media (max-width: 900px) {
+    .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .footer-inner { flex-direction: column; gap: 2.5rem; }
+    .footer-links { flex-wrap: wrap; gap: 2rem; }
+    .stat-item { padding: 1.5rem 1rem; }
+}
+@media (max-width: 640px) {
+    .nav-links { display: none; }
+    .stats-inner { flex-wrap: wrap; }
+    .stat-divider { display: none; }
+    .stat-item { width: 50%; }
+    .slide-counter { display: none; }
+    .brand-tabs { overflow-x: auto; }
+    .hero h1 { font-size: 2.5rem; }
+}
+
+/* ---- 导航栏登录区域 ---- */
+#navAuthArea {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.btn-ghost-sm {
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-ghost-sm:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.6);
+    color: #fff;
+}
+.nav-username {
+    font-size: .75rem;
+    color: #c9a96e;
+    letter-spacing: .06em;
+}

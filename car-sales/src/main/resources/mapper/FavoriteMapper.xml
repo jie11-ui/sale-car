@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.carsales.mapper.FavoriteMapper">
+
+    <select id="countByUserAndVehicle" resultType="int">
+        SELECT COUNT(*) FROM favorite
+        WHERE user_id = #{userId} AND vehicle_id = #{vehicleId}
+    </select>
+
+    <insert id="insert">
+        INSERT IGNORE INTO favorite (user_id, vehicle_id) VALUES (#{userId}, #{vehicleId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorite WHERE user_id = #{userId} AND vehicle_id = #{vehicleId}
+    </delete>
+
+    <select id="findByUserId" resultType="com.carsales.entity.Favorite">
+        SELECT
+            f.id, f.user_id, f.vehicle_id, f.create_time,
+            v.name AS vehicle_name,
+            b.name_zh AS brand_name_zh,
+            v.image_url,
+            v.price_from,
+            v.badge,
+            v.badge_text
+        FROM favorite f
+        JOIN vehicle v ON f.vehicle_id = v.id
+        JOIN brand b ON v.brand_id = b.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC
+    </select>
+
+</mapper>

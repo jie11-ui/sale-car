@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    namespace 对应 Mapper 接口的全路径
+    每个 <select> 的 id 对应接口里的方法名
+-->
+<mapper namespace="com.carsales.mapper.VehicleMapper">
+
+    <!-- 公共查询字段，避免每个 SQL 都写一遍 -->
+    <sql id="selectColumns">
+        v.id, v.brand_id, v.name, v.category, v.price_from, v.price_to,
+        v.power, v.acceleration, v.top_speed, v.fuel_type, v.engine,
+        v.image_url, v.description, v.badge, v.badge_text,
+        v.status, v.sort, v.create_time, v.update_time,
+        b.name AS brand_name, b.name_zh AS brand_name_zh
+    </sql>
+
+    <!-- 查询车型列表，支持按分类和品牌筛选 -->
+    <select id="selectList" resultType="Vehicle">
+        SELECT
+            <include refid="selectColumns"/>
+        FROM vehicle v
+        LEFT JOIN brand b ON v.brand_id = b.id
+        WHERE v.status = 1
+        <!-- if 标签：只有参数不为空时才拼这段 SQL，避免条件错误 -->
+        <if test="category != null and category != ''">
+            AND v.category = #{category}
+        </if>
+        <if test="brandId != null">
+            AND v.brand_id = #{brandId}
+        </if>
+        ORDER BY v.sort ASC, v.id DESC
+    </select>
+
+    <!-- 查询首页推荐（前6条） -->
+    <select id="selectFeatured" resultType="Vehicle">
+        SELECT
+            <include refid="selectColumns"/>
+        FROM vehicle v
+        LEFT JOIN brand b ON v.brand_id = b.id
+        WHERE v.status = 1
+        ORDER BY v.sort ASC, v.id DESC
+        LIMIT 6
+    </select>
+
+    <!-- 根据ID查询详情 -->
+    <select id="selectById" resultType="Vehicle">
+        SELECT
+            <include refid="selectColumns"/>
+        FROM vehicle v
+        LEFT JOIN brand b ON v.brand_id = b.id
+        WHERE v.id = #{id}
+    </select>
+
+</mapper>
