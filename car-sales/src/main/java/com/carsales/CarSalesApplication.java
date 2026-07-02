@@ -18,5 +18,6 @@ public class CarSalesApplication {
         System.out.println("  汽车销售平台启动成功！");
         System.out.println("  访问地址：http://localhost:8080");
         System.out.println("==========================================");
+        System.out.println("  欢迎使用！");
     }
 }
